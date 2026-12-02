@@ -1,0 +1,39 @@
+{
+  "created_at": "2026-12-02T05:17:20.790Z",
+  "environment": "staging",
+  "expected": {
+    "http": "allow",
+    "revocation_test": false,
+    "ssh": "deny"
+  },
+  "justification": "Evaluate the GitHub-integrated NetDevOps firewall change pipeline by committing a valid firewall change request to the remote Git repository, triggering the self-hosted GitHub Actions runner, applying the change to the staging pfSense firewall, and verifying authorised HTTP access, continued SSH denial and management connectivity.",
+  "managed_rule": {
+    "description": "NETDEVOPS - REQ-STAG-001 - Allow HTTP",
+    "tracker": "1796029892"
+  },
+  "operation": "enable_rule",
+  "reason": "Enable controlled HTTP access through the GitHub Actions pipeline.",
+  "request_id": "6b6fb402-440c-41f5-9007-f7621441b602",
+  "requested_by": {
+    "user_id": "7bc37770-3be6-4c84-ae2f-b8ff83f0ab57",
+    "username": "requester"
+  },
+  "revision": 1,
+  "rule": {
+    "action": "pass",
+    "destination": {
+      "address": "10.10.20.10",
+      "port": "80"
+    },
+    "interface": "opt1",
+    "ip_version": "ipv4",
+    "log": true,
+    "protocol": "tcp",
+    "source": {
+      "address": "10.10.10.10",
+      "port": null
+    }
+  },
+  "scenario_label": "S05 - GitHub Actions Staging Deployment",
+  "schema_version": 1
+}
