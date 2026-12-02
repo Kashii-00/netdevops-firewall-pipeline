@@ -1,0 +1,6 @@
+# Keep change files byte-exact: the pipeline compares the committed bytes with their canonical serialisation.
+changes/**/*.json -text
+* text=auto
+*.ps1 text eol=crlf
+*.sh text eol=lf
+*.sql text eol=lf

@@ -1,0 +1,26 @@
+{
+  "name": "@netdevops/pipeline",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared validation, pfSense adapter, traffic tests and pipeline CLI",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "netdevops-pipeline": "dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node scripts/copy-assets.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}

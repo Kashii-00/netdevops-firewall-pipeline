@@ -1,0 +1,35 @@
+{
+  "name": "netdevops-firewall-pipeline",
+  "version": "0.1.0",
+  "private": true,
+  "description": "NetDevOps firewall change pipeline with lab-based validation and safe deployment (COMP1682 final year project)",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "workspaces": [
+    "pipeline",
+    "backend",
+    "frontend",
+    "tests"
+  ],
+  "scripts": {
+    "build": "npm run build -w pipeline && npm run build -w backend && npm run build -w frontend",
+    "typecheck": "npm run typecheck -w pipeline && npm run typecheck -w backend && npm run typecheck -w frontend",
+    "test": "npm run test -w pipeline && npm run test -w backend",
+    "test:lab": "npm run test -w tests",
+    "db:migrate": "node backend/dist/cli/migrate.js",
+    "user:create": "node backend/dist/cli/createUser.js",
+    "start": "node backend/dist/index.js",
+    "dev:backend": "npm run dev -w backend",
+    "dev:frontend": "npm run dev -w frontend",
+    "preflight": "node pipeline/dist/cli.js preflight --env staging",
+    "capabilities": "node pipeline/dist/cli.js capabilities --env staging"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "tsx": "^4.23.15",
+    "typescript": "~5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,73 @@
+# Protected target promotion. Triggered ONLY by the backend (workflow_dispatch) after an approver approved the exact
+# tested revision AND confirmed the deployment. The `target` GitHub Environment must have required reviewers.
+# UNVERIFIED in the lab: no target environment exists yet. The backend refuses to dispatch while TARGET_ENABLED is not true.
+name: netdevops-target-deployment
+
+on:
+  workflow_dispatch:
+    inputs:
+      request_id:
+        description: 'Request UUID'
+        required: true
+      revision:
+        description: 'Revision'
+        required: true
+        default: '1'
+      commit_sha:
+        description: 'Exact tested commit (40 hex chars)'
+        required: true
+
+concurrency:
+  group: netdevops-target
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  target:
+    name: deploy the approved revision to the target firewall
+    runs-on: [self-hosted, windows, netdevops]
+    timeout-minutes: 45
+    environment: target
+    if: ${{ github.event.repository.fork == false }}
+    env:
+      TARGET_PFSENSE_API_KEY: ${{ secrets.TARGET_PFSENSE_API_KEY }}
+      PFSENSE_API_KEY: ${{ secrets.PFSENSE_API_KEY }}
+      RUNNER_CALLBACK_SECRET: ${{ secrets.RUNNER_CALLBACK_SECRET }}
+      PIPELINE_CALLBACK_URL: ${{ vars.PIPELINE_CALLBACK_URL || 'http://127.0.0.1:3000' }}
+      NETDEVOPS_ENV_FILE: ${{ vars.NETDEVOPS_ENV_FILE }}
+      INPUT_REQUEST_ID: ${{ inputs.request_id }}
+      INPUT_REVISION: ${{ inputs.revision }}
+      INPUT_COMMIT: ${{ inputs.commit_sha }}
+    steps:
+      - name: Validate inputs
+        shell: pwsh
+        run: |
+          if ($env:INPUT_COMMIT -notmatch '^[0-9a-f]{40}$') { Write-Error 'commit_sha must be a full 40-character SHA'; exit 1 }
+          if ($env:INPUT_REQUEST_ID -notmatch '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$') { Write-Error 'request_id must be a UUID'; exit 1 }
+          if ($env:INPUT_REVISION -notmatch '^[1-9][0-9]{0,2}$') { Write-Error 'revision must be a number'; exit 1 }
+
+      - name: Check out the exact immutable commit that was tested and approved
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.commit_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install dependencies (no lifecycle scripts) and build the pipeline CLI
+        shell: pwsh
+        run: |
+          npm ci --ignore-scripts
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm run build -w pipeline
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Deploy to target (backend re-verifies approval, hash, commit and drift before the run starts)
+        shell: pwsh
+        run: >
+          node pipeline/dist/cli.js deploy-target
+          --request-id "$env:INPUT_REQUEST_ID" --revision "$env:INPUT_REVISION" --commit "$env:INPUT_COMMIT"
+          --mode github --run-id "$env:GITHUB_RUN_ID" --run-attempt "$env:GITHUB_RUN_ATTEMPT"
+          --run-url "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID/attempts/$env:GITHUB_RUN_ATTEMPT"
+          --runner-name "$env:RUNNER_NAME" --repo "$env:GITHUB_WORKSPACE"

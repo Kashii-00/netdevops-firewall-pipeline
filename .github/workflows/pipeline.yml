@@ -1,0 +1,86 @@
+# Staging pipeline. Runs on a dedicated SELF-HOSTED Windows runner on the lab management host.
+# Trust model: private repository, branch `netdevops-changes` protected (only the app's service identity and trusted
+# maintainers can push), NO pull_request / fork triggers. See docs/runner-setup.md.
+name: netdevops-staging-pipeline
+
+on:
+  push:
+    branches: [netdevops-changes]
+    paths: ['changes/**']
+  workflow_dispatch:
+    inputs:
+      request_id:
+        description: 'Request UUID to (re)run (must still be queued in the portal)'
+        required: true
+      revision:
+        description: 'Revision number'
+        required: true
+        default: '1'
+
+# One staging run at a time on the runner; the backend additionally holds a per-environment lock.
+concurrency:
+  group: netdevops-staging
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  staging:
+    name: validate -> deploy to staging -> real traffic tests
+    runs-on: [self-hosted, windows, netdevops]
+    timeout-minutes: 45
+    if: ${{ github.event.repository.fork == false }}
+    env:
+      PFSENSE_API_KEY: ${{ secrets.PFSENSE_API_KEY }}
+      RUNNER_CALLBACK_SECRET: ${{ secrets.RUNNER_CALLBACK_SECRET }}
+      PIPELINE_CALLBACK_URL: ${{ vars.PIPELINE_CALLBACK_URL || 'http://127.0.0.1:3000' }}
+      NETDEVOPS_ENV_FILE: ${{ vars.NETDEVOPS_ENV_FILE }}
+      EVENT_BEFORE: ${{ github.event.before }}
+      INPUT_REQUEST_ID: ${{ inputs.request_id }}
+      INPUT_REVISION: ${{ inputs.revision }}
+    steps:
+      - name: Check out the exact commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Refuse pushes that touch anything except changes/
+        if: ${{ github.event_name == 'push' }}
+        shell: pwsh
+        run: |
+          $before = $env:EVENT_BEFORE
+          if ($before -match '^0+$') { $files = git show --pretty=format: --name-only $env:GITHUB_SHA } else { $files = git diff --name-only $before $env:GITHUB_SHA }
+          $bad = $files | Where-Object { $_ -and ($_ -notlike 'changes/*') }
+          if ($bad) { Write-Error "Push modifies files outside changes/ (workflow, pipeline or application code cannot ride along with a deployment): $($bad -join ', ')"; exit 1 }
+
+      - name: Install dependencies (no lifecycle scripts) and build the pipeline CLI from this commit
+        shell: pwsh
+        run: |
+          node --version
+          npm ci --ignore-scripts
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm run build -w pipeline
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Run the shared pipeline CLI (push event)
+        if: ${{ github.event_name == 'push' }}
+        shell: pwsh
+        run: >
+          node pipeline/dist/cli.js run-staging
+          --commit "$env:GITHUB_SHA" --before "$env:EVENT_BEFORE"
+          --mode github --run-id "$env:GITHUB_RUN_ID" --run-attempt "$env:GITHUB_RUN_ATTEMPT"
+          --run-url "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID/attempts/$env:GITHUB_RUN_ATTEMPT"
+          --runner-name "$env:RUNNER_NAME" --repo "$env:GITHUB_WORKSPACE"
+
+      - name: Run the shared pipeline CLI (manual dispatch)
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        shell: pwsh
+        run: >
+          node pipeline/dist/cli.js run-staging
+          --commit "$env:GITHUB_SHA" --file "changes/$env:INPUT_REQUEST_ID/$env:INPUT_REVISION.json"
+          --mode github --run-id "$env:GITHUB_RUN_ID" --run-attempt "$env:GITHUB_RUN_ATTEMPT"
+          --run-url "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID/attempts/$env:GITHUB_RUN_ATTEMPT"
+          --runner-name "$env:RUNNER_NAME" --repo "$env:GITHUB_WORKSPACE"

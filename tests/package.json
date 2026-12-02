@@ -1,0 +1,10 @@
+{
+  "name": "@netdevops/lab-tests",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Integration tests that need the real lab. They are SKIPPED (visibly) unless LAB_TESTS=1.",
+  "scripts": {
+    "test": "vitest run --config vitest.config.ts"
+  }
+}

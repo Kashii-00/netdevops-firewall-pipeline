@@ -1,0 +1,45 @@
+# Secrets and local configuration - never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_*
+!id_*.pub.example
+secrets/
+config.xml
+*config*.xml
+*.xml.enc
+
+# Runtime data (database, logs, backups)
+data/
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+*.db
+*.log
+logs/
+
+# Build output and dependencies
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.vite/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Additional local exclusions
+*.zip
+Backups/
+backups/
+evidence/
+runner.env
