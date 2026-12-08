@@ -1,0 +1,39 @@
+{
+  "created_at": "2026-12-08T13:20:17.212Z",
+  "environment": "staging",
+  "expected": {
+    "http": "allow",
+    "revocation_test": false,
+    "ssh": "deny"
+  },
+  "justification": "T6 approval security verification for viva",
+  "managed_rule": {
+    "description": "NETDEVOPS - REQ-STAG-001 - Allow HTTP",
+    "tracker": null
+  },
+  "operation": "enable_rule",
+  "reason": "testtt",
+  "request_id": "b9ba4e41-97ef-4caf-b949-e3b6fdc26050",
+  "requested_by": {
+    "user_id": "7bc37770-3be6-4c84-ae2f-b8ff83f0ab57",
+    "username": "requester"
+  },
+  "revision": 1,
+  "rule": {
+    "action": "pass",
+    "destination": {
+      "address": "10.10.20.10",
+      "port": "80"
+    },
+    "interface": "opt1",
+    "ip_version": "ipv4",
+    "log": true,
+    "protocol": "tcp",
+    "source": {
+      "address": "10.10.10.10",
+      "port": null
+    }
+  },
+  "scenario_label": "T6-VIVA, if required",
+  "schema_version": 1
+}
