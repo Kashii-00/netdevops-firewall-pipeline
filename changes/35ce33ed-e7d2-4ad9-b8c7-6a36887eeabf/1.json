@@ -1,0 +1,39 @@
+{
+  "created_at": "2026-12-09T18:34:51.863Z",
+  "environment": "staging",
+  "expected": {
+    "http": "allow",
+    "revocation_test": false,
+    "ssh": "deny"
+  },
+  "justification": "Verify that an approver cannot approve their own firewall change request",
+  "managed_rule": {
+    "description": "NETDEVOPS - REQ-STAG-001 - Allow HTTP",
+    "tracker": "1796029892"
+  },
+  "operation": "enable_rule",
+  "reason": "Self-approval prevention test",
+  "request_id": "35ce33ed-e7d2-4ad9-b8c7-6a36887eeabf",
+  "requested_by": {
+    "user_id": "b325e9c9-3204-426e-bb35-b3e3f4577be1",
+    "username": "approver"
+  },
+  "revision": 1,
+  "rule": {
+    "action": "pass",
+    "destination": {
+      "address": "10.10.20.10",
+      "port": "80"
+    },
+    "interface": "opt1",
+    "ip_version": "ipv4",
+    "log": true,
+    "protocol": "tcp",
+    "source": {
+      "address": "10.10.10.10",
+      "port": null
+    }
+  },
+  "scenario_label": "T6-SELF-APPROVAL-VIVA",
+  "schema_version": 1
+}
