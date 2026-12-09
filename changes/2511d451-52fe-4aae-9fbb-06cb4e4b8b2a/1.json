@@ -1,0 +1,39 @@
+{
+  "created_at": "2026-12-09T18:14:39.482Z",
+  "environment": "staging",
+  "expected": {
+    "http": "allow",
+    "revocation_test": false,
+    "ssh": "deny"
+  },
+  "justification": "Verify separation of duties and prevention of unauthorized approval",
+  "managed_rule": {
+    "description": "NETDEVOPS - REQ-STAG-001 - Allow HTTP",
+    "tracker": "1796029892"
+  },
+  "operation": "enable_rule",
+  "reason": "Approval authorization testing",
+  "request_id": "2511d451-52fe-4aae-9fbb-06cb4e4b8b2a",
+  "requested_by": {
+    "user_id": "7bc37770-3be6-4c84-ae2f-b8ff83f0ab57",
+    "username": "requester"
+  },
+  "revision": 1,
+  "rule": {
+    "action": "pass",
+    "destination": {
+      "address": "10.10.20.10",
+      "port": "80"
+    },
+    "interface": "opt1",
+    "ip_version": "ipv4",
+    "log": true,
+    "protocol": "tcp",
+    "source": {
+      "address": "10.10.10.10",
+      "port": null
+    }
+  },
+  "scenario_label": "T6-RBAC-VIVA",
+  "schema_version": 1
+}
