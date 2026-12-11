@@ -1,0 +1,39 @@
+{
+  "created_at": "2026-12-11T16:13:14.448Z",
+  "environment": "staging",
+  "expected": {
+    "http": "deny",
+    "revocation_test": true,
+    "ssh": "deny"
+  },
+  "justification": "sggsgsggssgs",
+  "managed_rule": {
+    "description": "NETDEVOPS - REQ-STAG-001 - Allow HTTP",
+    "tracker": null
+  },
+  "operation": "disable_rule",
+  "reason": "Evaluate automatic rollback following a failed connectivity test.",
+  "request_id": "330a00a5-e2bf-4e89-81ea-30bf21ad0d24",
+  "requested_by": {
+    "user_id": "7bc37770-3be6-4c84-ae2f-b8ff83f0ab57",
+    "username": "requester"
+  },
+  "revision": 1,
+  "rule": {
+    "action": "pass",
+    "destination": {
+      "address": "10.10.20.10",
+      "port": "80"
+    },
+    "interface": "opt1",
+    "ip_version": "ipv4",
+    "log": true,
+    "protocol": "tcp",
+    "source": {
+      "address": "10.10.10.10",
+      "port": null
+    }
+  },
+  "scenario_label": null,
+  "schema_version": 1
+}
