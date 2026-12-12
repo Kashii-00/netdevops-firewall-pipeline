@@ -1,0 +1,39 @@
+{
+  "created_at": "2026-12-12T14:31:17.452Z",
+  "environment": "staging",
+  "expected": {
+    "http": "allow",
+    "revocation_test": false,
+    "ssh": "deny"
+  },
+  "justification": "dadadadadadadad",
+  "managed_rule": {
+    "description": "NETDEVOPS - REQ-STAG-001 - Allow HTTP",
+    "tracker": null
+  },
+  "operation": "enable_rule",
+  "reason": "TEST RULE ADDED",
+  "request_id": "3d3c2b08-496b-4739-8561-1d0185155426",
+  "requested_by": {
+    "user_id": "7bc37770-3be6-4c84-ae2f-b8ff83f0ab57",
+    "username": "requester"
+  },
+  "revision": 1,
+  "rule": {
+    "action": "pass",
+    "destination": {
+      "address": "10.10.20.10",
+      "port": "80"
+    },
+    "interface": "opt1",
+    "ip_version": "ipv4",
+    "log": true,
+    "protocol": "tcp",
+    "source": {
+      "address": "10.10.10.10",
+      "port": null
+    }
+  },
+  "scenario_label": "TESTSCENARIO",
+  "schema_version": 1
+}
