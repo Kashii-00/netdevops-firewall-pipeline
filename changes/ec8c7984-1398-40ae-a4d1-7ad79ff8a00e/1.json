@@ -1,0 +1,39 @@
+{
+  "created_at": "2026-12-13T01:59:53.663Z",
+  "environment": "staging",
+  "expected": {
+    "http": "deny",
+    "revocation_test": true,
+    "ssh": "deny"
+  },
+  "justification": "Remove http access from a employee.",
+  "managed_rule": {
+    "description": "NETDEVOPS - REQ-STAG-001 - Allow HTTP",
+    "tracker": null
+  },
+  "operation": "disable_rule",
+  "reason": "BLOCK HTTP ACCESS",
+  "request_id": "ec8c7984-1398-40ae-a4d1-7ad79ff8a00e",
+  "requested_by": {
+    "user_id": "7bc37770-3be6-4c84-ae2f-b8ff83f0ab57",
+    "username": "requester"
+  },
+  "revision": 1,
+  "rule": {
+    "action": "pass",
+    "destination": {
+      "address": "10.10.20.10",
+      "port": "80"
+    },
+    "interface": "opt1",
+    "ip_version": "ipv4",
+    "log": true,
+    "protocol": "tcp",
+    "source": {
+      "address": "10.10.10.10",
+      "port": null
+    }
+  },
+  "scenario_label": "BLOCK-HTTP",
+  "schema_version": 1
+}
