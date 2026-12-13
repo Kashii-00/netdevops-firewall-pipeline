@@ -1,0 +1,39 @@
+{
+  "created_at": "2026-12-13T09:46:03.440Z",
+  "environment": "staging",
+  "expected": {
+    "http": "deny",
+    "revocation_test": true,
+    "ssh": "deny"
+  },
+  "justification": "emp 1 wants to block the rule 80",
+  "managed_rule": {
+    "description": "NETDEVOPS - REQ-STAG-001 - Allow HTTP",
+    "tracker": null
+  },
+  "operation": "disable_rule",
+  "reason": "TEST Block rule TCP 80",
+  "request_id": "c6d0a3a4-fe2d-4c47-b7ad-b4fb35c8bcb2",
+  "requested_by": {
+    "user_id": "7bc37770-3be6-4c84-ae2f-b8ff83f0ab57",
+    "username": "requester"
+  },
+  "revision": 1,
+  "rule": {
+    "action": "pass",
+    "destination": {
+      "address": "10.10.20.10",
+      "port": "80"
+    },
+    "interface": "opt1",
+    "ip_version": "ipv4",
+    "log": true,
+    "protocol": "tcp",
+    "source": {
+      "address": "10.10.10.10",
+      "port": null
+    }
+  },
+  "scenario_label": "T9-VIVA-HTTP80",
+  "schema_version": 1
+}
